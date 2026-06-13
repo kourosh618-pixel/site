@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ورود اعضا | Player Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+</head>
+<body style="display:flex; align-items:center; justify-content:center; height:100vh;">
+    
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    <canvas id="gaming-bg"></canvas>
+
+    <div class="enter-box fade-in" style="width:400px; text-align:center;">
+        <h2 id="form-title" class="neon-text" style="margin-bottom:30px;">ورود به حساب</h2>
+        
+        <form id="auth-form">
+            <input type="text" id="user" placeholder="نام کاربری (انگلیسی)" style="margin-bottom:15px; width:100%; padding:12px; background:#000; border:1px solid #333; color:#fff; border-radius:5px;" required>
+            <input type="password" id="pass" placeholder="رمز عبور" style="margin-bottom:25px; width:100%; padding:12px; background:#000; border:1px solid #333; color:#fff; border-radius:5px;" required>
+            
+            <button type="submit" id="submit-btn" class="glow-btn" style="width:100%; cursor:pointer;">ورود</button>
+        </form>
+
+        <p id="msg" style="margin-top:15px; font-size:0.9rem;"></p>
+
+        <div style="margin-top:20px; border-top:1px solid #333; padding-top:10px;">
+            <button onclick="toggleMode()" id="toggle-btn" style="background:none; border:none; color:var(--cyan); cursor:pointer; font-family:inherit;">حساب ندارید؟ ثبت نام کنید</button>
+        </div>
+        <a href="index.html" style="display:block; margin-top:10px; color:#666; font-size:0.8rem; text-decoration:none;">بازگشت به خانه</a>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let isLogin = true;
+
+        function toggleMode() {
+            isLogin = !isLogin;
+            const title = document.getElementById('form-title');
+            const btn = document.getElementById('submit-btn');
+            const toggle = document.getElementById('toggle-btn');
+
+            if(isLogin) {
+                title.innerText = "ورود به حساب";
+                btn.innerText = "ورود";
+                toggle.innerText = "حساب ندارید؟ ثبت نام کنید";
+            } else {
+                title.innerText = "ثبت نام بازیکن";
+                btn.innerText = "ساخت اکانت";
+                toggle.innerText = "قبلاً ثبت نام کرده‌اید؟ ورود";
+            }
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = document.getElementById('user').value;
+            const pass = document.getElementById('pass').value;
+            const msg = document.getElementById('msg');
+            
+            const action = isLogin ? 'login_member' : 'register_member';
+
+            msg.innerText = "در حال پردازش...";
+            msg.style.color = "#fff";
+
+            try {
+                const res = await fetch('api.php?action=' + action, {
+                    method: 'POST',
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+                const data = await res.json();
+
+                if(data.status === 'success') {
+                    msg.style.color = "var(--primary)";
+                    msg.innerText = data.message || "خوش آمدید!";
+                    if(isLogin) {
+                        setTimeout(() => window.location.href = 'index.html', 1000);
+                    } else {
+                        // بعد از ثبت نام موفق، برو رو حالت لاگین
+                        toggleMode();
+                    }
+                } else {
+                    msg.style.color = "var(--pink)";
+                    msg.innerText = "⛔ " + data.message;
+                }
+            } catch(err) {
+                msg.innerText = "خطای شبکه";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>انتخاب پلتفرم | ParkourCraft</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    <canvas id="gaming-bg"></canvas>
+    <div class="vignette"></div>
+
+    <header class="glass-header">
+        <div class="logo">
+            <h1>PARKOUR<span style="color:var(--primary)">CRAFT</span></h1>
+        </div>
+        <a href="index.html" class="nav-link" style="margin-right:auto;">← بازگشت</a>
+    </header>
+
+    <div class="container text-center">
+        <h1 class="hero-title fade-in" style="font-size: 2.5rem; margin-top: 50px;">
+            پلتفرم خود را <span style="color:var(--cyan)">انتخاب کنید</span>
+        </h1>
+        <p class="fade-in" style="color:#aaa; margin-bottom: 20px; animation-delay: 0.2s;">
+            برای تجربه بهترین کیفیت، نسخه پیشنهادی را انتخاب کنید
+        </p>
+
+        <div class="platform-grid fade-in" style="animation-delay: 0.4s;">
+            <!-- کارت جاوا -->
+            <div class="platform-card">
+                <div class="badge">پیشنهادی</div>
+                <img src="https://www.minecraft.net/static/theme/img/spav/minecraft-java-edition.png" alt="Java">
+                <h2>نسخه جاوا (PC)</h2>
+                <ul>
+                    <li>✅ پشتیبانی کامل از رنکینگ</li>
+                    <li>✅ بدون لگ و تاخیر</li>
+                    <li>✅ تکسچرهای اختصاصی</li>
+                </ul>
+                <a href="enter.html" class="select-btn">انتخاب و ادامه</a>
+            </div>
+
+            <!-- کارت بدراک -->
+            <div class="platform-card bedrock">
+                <div class="badge">به زودی</div>
+                <img src="https://www.minecraft.net/static/theme/img/spav/minecraft-bedrock-edition.png" alt="Bedrock">
+                <h2>نسخه بدراک (Mobile)</h2>
+                <ul>
+                    <li>⚠️ در حال توسعه زیرساخت</li>
+                    <li>⛔ عدم پشتیبانی از پلاگین‌ها</li>
+                    <li>⏳ به زودی در دسترس...</li>
+                </ul>
+                <a href="#" class="select-btn" style="border-color:#555; color:#555; cursor:not-allowed;">غیر فعال</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

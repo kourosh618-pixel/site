@@ -1,0 +1,459 @@
+/* PARKOUR CRAFT: CYBERPUNK EDITION v7.0 (FINAL FIX) */
+:root {
+    --primary: #00ff88;      /* سبز نئونی */
+    --purple: #bc13fe;       /* بنفش سایبر */
+    --cyan: #04d9ff;         /* آبی یخی */
+    --pink: #ff0055;         /* قرمز لیزری */
+    --bg-dark: #050505;
+    --glass: rgba(20, 20, 20, 0.75);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --font-fa: 'Vazirmatn', sans-serif;
+    --font-en: 'Orbitron', sans-serif;
+}
+
+* {
+    margin: 0; padding: 0; box-sizing: border-box;
+    cursor: none !important;
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: #fff;
+    font-family: var(--font-fa);
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* --- MOUSE CURSOR --- */
+/* --- اصلاحیه موس (برای اینکه روی مودال دیده بشه) --- */
+.cursor-dot {
+    width: 8px; height: 8px; background: var(--cyan);
+    border-radius: 50%; position: fixed; top: 0; left: 0;
+    transform: translate(-50%, -50%); pointer-events: none; 
+    
+    z-index: 20002 !important; /* عدد خیلی بالا */
+    
+    box-shadow: 0 0 15px var(--cyan);
+}
+
+.cursor-outline {
+    width: 45px; height: 45px; border: 2px solid var(--purple);
+    border-radius: 50%; position: fixed; top: 0; left: 0;
+    transform: translate(-50%, -50%); pointer-events: none; 
+    
+    z-index: 20001 !important; /* عدد خیلی بالا */
+    
+    transition: all 0.15s ease-out;
+}
+
+
+body.hovered .cursor-outline {
+    width: 70px; height: 70px; background: rgba(188, 19, 254, 0.1);
+    border-color: var(--primary); mix-blend-mode: screen;
+}
+
+/* --- BACKGROUNDS --- */
+#gaming-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; }
+.vignette {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at center, transparent 30%, #000 100%);
+    pointer-events: none; z-index: -1;
+}
+
+/* --- HEADER --- */
+.glass-header {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    width: 90%; max-width: 1200px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 15px 40px; background: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(20px); border: 1px solid var(--glass-border);
+    border-radius: 50px; z-index: 500;
+}
+
+.logo h1 {
+    font-family: var(--font-en); font-size: 1.5rem; letter-spacing: 2px;
+    background: linear-gradient(90deg, #fff, var(--cyan)); -webkit-background-clip: text; color: transparent;
+}
+
+.nav-link {
+    text-decoration: none; color: #aaa; font-weight: bold; margin-left: 20px;
+    transition: 0.3s; font-size: 0.9rem; margin-right: 20px;
+}
+.nav-link:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+.header-cta {
+    background: linear-gradient(45deg, var(--purple), var(--pink));
+    padding: 10px 25px; border-radius: 30px; color: #fff;
+    text-decoration: none; font-weight: bold; font-size: 0.9rem;
+    box-shadow: 0 0 20px rgba(188, 19, 254, 0.4); transition: 0.3s;
+}
+.header-cta:hover { transform: scale(1.05); box-shadow: 0 0 30px var(--pink); }
+
+/* --- COMMON UTILS --- */
+.container { max-width: 1200px; margin: 0 auto; padding: 120px 20px 50px; }
+.text-center { text-align: center; }
+.neon-text { color: var(--primary); text-shadow: 0 0 20px var(--primary); }
+.fade-in { animation: fadeIn 1s forwards; opacity: 0; transform: translateY(20px); }
+@keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+/* ================= HERO SECTION ================= */
+.hero { height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+.hero-title {
+    font-size: 3.5rem; font-weight: 900; margin-bottom: 2rem;
+    background: linear-gradient(90deg, #fff, var(--cyan), var(--primary));
+    -webkit-background-clip: text; color: transparent;
+}
+.glow-btn {
+    padding: 18px 50px; border: 2px solid var(--primary); color: var(--primary);
+    background: transparent;
+    font-size: 1.2rem; font-weight: bold; text-decoration: none; transition: 0.4s;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    cursor: pointer;
+}
+.glow-btn:hover { background: var(--primary); color: #000; box-shadow: 0 0 40px var(--primary); }
+
+/* ================= MAPS & CARDS ================= */
+.section-title {
+    font-size: 2rem; margin-bottom: 40px; border-right: 5px solid var(--purple);
+    padding-right: 20px; display: flex; align-items: center; gap: 15px;
+}
+.title-decoration { height: 2px; flex-grow: 1; background: linear-gradient(to left, transparent, var(--purple)); }
+
+.maps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+
+/* اصلاح باگ برچسب‌ها با position: relative */
+.game-card {
+    position: relative; 
+    background: rgba(30,30,30,0.5); 
+    border: 1px solid var(--glass-border);
+    border-radius: 20px; 
+    overflow: hidden; 
+    transition: 0.4s;
+}
+
+.game-card:hover { transform: translateY(-10px); border-color: var(--cyan); box-shadow: 0 10px 40px rgba(4,217,255,0.15); }
+
+.card-img { height: 200px; background-size: cover; filter: grayscale(1); transition: 0.4s; }
+.game-card:hover .card-img { filter: grayscale(0); }
+.card-info { padding: 25px; }
+
+.badge {
+    position: absolute; top: 15px; left: 15px; z-index: 10;
+    padding: 5px 12px; font-weight: bold; font-size: 0.8rem; border-radius: 6px; color: #00ffc8;
+}
+
+/* ================= MODAL (POP-UP) FIX ================= */
+/* این بخش باعث میشه پنجره شناور دقیق و زیبا باز بشه */
+.modal-overlay {
+    display: none; 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9); 
+    z-index: 9999; /* بالاترین لایه */
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(8px);
+}
+
+.modal-content {
+    background: #111;
+    border: 2px solid var(--cyan);
+    padding: 40px;
+    border-radius: 20px;
+    width: 90%; max-width: 800px;
+    position: relative;
+    box-shadow: 0 0 50px rgba(4, 217, 255, 0.3);
+    text-align: center;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.subjects-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px; margin-top: 30px;
+}
+
+.sub-card {
+    background: #222; border: 1px solid #444; padding: 20px;
+    border-radius: 10px; cursor: pointer; transition: 0.2s;
+    color: #fff; font-weight: bold; user-select: none;
+}
+.sub-card:hover { background: var(--primary); color: #000; transform: translateY(-5px); }
+
+/* ================= PLATFORM & ENTER PAGES ================= */
+.platform-grid { display: flex; justify-content: center; gap: 40px; margin-top: 50px; flex-wrap: wrap; }
+.platform-card {
+    width: 400px; background: rgba(20,20,20,0.8); border: 1px solid var(--glass-border);
+    padding: 40px; text-align: center; border-radius: 20px;
+    position: relative; transition: 0.5s; overflow: hidden;
+}
+.platform-card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: 0 10px 40px rgba(0,255,136,0.15); }
+.platform-card img { width: 100px; margin-bottom: 20px; }
+.platform-card h2 { font-size: 1.8rem; margin-bottom: 15px; color: #fff; }
+.platform-card ul { list-style: none; text-align: right; margin: 20px 0; color: #ccc; }
+.platform-card li { margin-bottom: 10px; font-size: 0.95rem; }
+
+.select-btn {
+    display: block; width: 100%; padding: 15px; margin-top: 20px;
+    background: transparent; border: 1px solid var(--primary);
+    color: var(--primary); font-weight: bold; text-decoration: none;
+    transition: 0.3s; text-transform: uppercase;
+}
+.select-btn:hover { background: var(--primary); color: #000; }
+
+.platform-card.bedrock { opacity: 0.7; border-style: dashed; }
+.platform-card.bedrock:hover { border-color: var(--pink); opacity: 1; }
+.platform-card.bedrock .badge { background: var(--pink); }
+
+.small-container { max-width: 600px; min-height: 80vh; display: flex; align-items: center; justify-content: center; }
+.enter-box {
+    width: 100%; background: rgba(15, 15, 15, 0.9);
+    border: 1px solid var(--glass-border); padding: 40px;
+    border-radius: 24px; position: relative;
+    box-shadow: 0 0 50px rgba(0,0,0,0.5); backdrop-filter: blur(20px);
+}
+.ip-box {
+    background: #000; border: 2px dashed var(--cyan);
+    padding: 15px 25px; margin: 30px 0; border-radius: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.ip-box code { color: var(--cyan); font-family: monospace; font-size: 1.4rem; font-weight: bold; }
+.copy-btn { background: #333; border: none; color: #fff; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+.copy-btn:hover { background: var(--cyan); color: #000; }
+
+.step { display: flex; gap: 15px; margin-bottom: 20px; }
+.step-num {
+    background: var(--purple); width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; font-weight: bold; flex-shrink: 0;
+}
+.step p { margin-top: 2px; color: #ddd; }
+
+.action-buttons { display: flex; gap: 20px; margin-top: 40px; }
+.secondary-btn, .cta-full {
+    flex: 1; padding: 15px; text-align: center; border-radius: 10px; text-decoration: none; font-weight: bold;
+}
+.secondary-btn { border: 1px solid #444; color: #888; }
+.secondary-btn:hover { border-color: #fff; color: #fff; }
+.cta-full { background: var(--primary); color: #000; }
+.cta-full:hover { box-shadow: 0 0 20px var(--primary); transform: translateY(-2px); }
+
+/* --- RESPONSIVE --- */
+@media (max-width: 768px) {
+    .hero-title { font-size: 2rem; }
+    .glass-header { width: 95%; padding: 15px 20px; }
+    .nav-link { display: none; }
+    .action-buttons { flex-direction: column; }
+}
+/* --- ABOUT SECTION (STACKED LAYOUT) --- *//* =========================================
+   ABOUT SECTION & TEAM (VERTICAL LAYOUT)
+   ========================================= */
+
+/* فاصله کلی بخش درباره ما */
+.about-grid {
+    display: flex;
+    flex-direction: column; /* چیدمان ستونی (زیر هم) */
+    gap: 80px; /* فاصله زیاد بین مدیا و تیم */
+}
+
+/* --- MEDIA ZONE (VIDEO & AUDIO) --- */
+.media-zone {
+    display: flex;
+    flex-direction: column; /* ویدیو و صوت زیر هم */
+    gap: 40px;
+    width: 100%;
+    max-width: 800px; /* عرض مناسب برای ویدیو */
+    margin: 0 auto; /* وسط چین */
+}
+
+.video-wrapper {
+    width: 100%;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    border: 1px solid var(--cyan);
+    position: relative;
+}
+
+.video-wrapper video {
+    width: 100%;
+    display: block;
+    aspect-ratio: 16/9; /* نسبت تصویر استاندارد */
+    object-fit: cover;
+}
+
+/* --- TEAM MEMBERS (VERTICAL STACK) --- */
+.team-zone {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.team-grid {
+    display: flex;
+    flex-direction: column; /* اعضا زیر هم */
+    gap: 25px;
+}
+
+/* کارت عضو (طراحی افقی و کشیده) */
+.member-card {
+    display: flex; /* چیدمان افقی: عکس کنار متن */
+    align-items: center; /* تراز عمودی وسط */
+    gap: 30px;
+    background: rgba(20, 20, 20, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 25px;
+    border-radius: 20px;
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    backdrop-filter: blur(10px);
+}
+
+.member-card:hover {
+    transform: translateX(-10px); /* حرکت به چپ */
+    background: rgba(30, 30, 30, 0.95);
+    border-color: var(--primary);
+    box-shadow: 0 5px 25px rgba(0, 255, 136, 0.1);
+}
+
+/* عکس پروفایل */
+.member-card img {
+    width: 100px; 
+    height: 100px;
+    border-radius: 15px;
+    border: 2px solid #444;
+    transition: 0.3s;
+    flex-shrink: 0; /* جلوگیری از جمع شدن عکس */
+    object-fit: cover;
+}
+
+.member-card:hover img {
+    border-color: #fff;
+    transform: scale(1.05) rotate(-3deg);
+}
+
+/* اطلاعات متنی */
+.member-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-grow: 1; /* پر کردن فضای خالی */
+    text-align: right;
+}
+
+.member-info h4 {
+    margin: 0;
+    font-size: 1.4rem;
+    color: #fff;
+    font-family: var(--font-en); /* فونت انگلیسی برای نام */
+    letter-spacing: 1px;
+}
+
+.member-info .role {
+    color: var(--cyan);
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.member-info .bio {
+    color: #aaa;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-top: 5px;
+    border-top: 1px dashed rgba(255,255,255,0.1);
+    padding-top: 8px;
+}
+
+/* برچسب رنگی مقام (Tag) */
+.badge-tag {
+    position: absolute;
+    top: 20px;
+    left: 20px; /* سمت چپ کارت */
+    background: #333;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 5px 12px;
+    border-radius: 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+/* استایل مخصوص لیدر */
+.member-card.leader {
+    border-color: var(--primary);
+    background: linear-gradient(90deg, rgba(0, 255, 136, 0.05), rgba(20,20,20,0.9));
+}
+.member-card.leader .badge-tag {
+    background: var(--primary);
+    color: #000;
+    box-shadow: 0 0 15px var(--primary);
+}
+
+/* --- FOOTER --- */
+.site-footer {
+    background: #000;
+    border-top: 2px solid var(--primary);
+    padding: 60px 0 30px;
+    margin-top: 120px;
+    text-align: center;
+    position: relative;
+    z-index: 10;
+}
+
+.footer-logo h2 {
+    font-family: var(--font-en);
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    letter-spacing: 3px;
+}
+
+.footer-links {
+    margin: 30px 0;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.footer-links a {
+    color: #888;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1rem;
+    transition: 0.3s;
+}
+
+.footer-links a:hover {
+    color: var(--primary);
+    transform: translateY(-3px);
+}
+
+.copy-right {
+    color: #444;
+    font-size: 0.85rem;
+    border-top: 1px solid #111;
+    padding-top: 20px;
+    margin-top: 20px;
+}
+
+/* --- RESPONSIVE (MOBILE) --- */
+@media (max-width: 768px) {
+    .member-card {
+        flex-direction: column; /* تو موبایل عکس بره بالا، متن پایین */
+        text-align: center;
+        gap: 15px;
+    }
+    
+    .member-info { text-align: center; }
+    
+    .badge-tag {
+        top: 10px;
+        left: auto;
+        right: 10px; /* تو موبایل برچسب بره راست */
+    }
+    
+    .footer-links { gap: 20px; flex-direction: column; }
+}

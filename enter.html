@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود به سرور | ParkourCraft</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    <canvas id="gaming-bg"></canvas>
+    <div class="vignette"></div>
+
+    <header class="glass-header">
+        <div class="logo">
+            <h1>SERVER<span style="color:var(--purple)">CONNECT</span></h1>
+        </div>
+        <a href="platform.html" class="nav-link" style="margin-right:auto;">← تغییر پلتفرم</a>
+    </header>
+
+    <div class="container small-container">
+        <div class="enter-box fade-in">
+            <h2 class="neon-text" style="text-align:center; font-size:2rem; margin-bottom:20px;">دروازه ورود</h2>
+            
+            <p style="text-align:center; color:#ccc;">آدرس زیر را کپی کرده و در بخش Multiplayer وارد کنید:</p>
+
+            <div class="ip-box">
+                <code id="server-ip">62.3.14.110:25565</code>
+                <button onclick="copyIp()" class="copy-btn">کپی</button>
+            </div>
+
+            <div class="tutorial-steps">
+                <div class="step">
+                    <span class="step-num">1</span>
+                    <p>لانچر ماینکرفت را باز کنید و وارد نسخه <b>1.20.1</b> شوید.</p>
+                </div>
+                <div class="step">
+                    <span class="step-num">2</span>
+                    <p>گزینه <b>Multiplayer</b> و سپس <b>Add Server</b> را بزنید.</p>
+                </div>
+                <div class="step">
+                    <span class="step-num">3</span>
+                    <p>آی‌پی بالا را وارد کرده و وارد دنیای پارکور شوید!</p>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="https://tlauncher.org/" target="_blank" class="secondary-btn">دانلود لانچر</a>
+                <a href="index.html" class="cta-full">متوجه شدم، بازگشت</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function copyIp() {
+            const ip = document.getElementById('server-ip').innerText;
+            navigator.clipboard.writeText(ip);
+            const btn = document.querySelector('.copy-btn');
+            const originalText = btn.innerText;
+            
+            btn.innerText = "کپی شد!";
+            btn.style.background = "var(--primary)";
+            btn.style.color = "#000";
+            
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.background = "";
+                btn.style.color = "";
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

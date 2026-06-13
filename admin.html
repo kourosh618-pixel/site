@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>پنل مدیریت | Nexus Control</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap" rel="stylesheet">
+    <style>
+        /* استایل‌های قبلی + استایل لیست حذف */
+        .admin-panel {
+            background: rgba(10, 10, 10, 0.9); border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 30px; margin-bottom: 50px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5); position: relative; overflow: hidden;
+        }
+        .admin-panel::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--purple), var(--cyan));
+        }
+        input, select, textarea {
+            width: 100%; background: #050505; border: 1px solid #333; color: #fff;
+            padding: 12px; border-radius: 8px; font-family: var(--font-fa); margin-bottom: 15px;
+        }
+        .row-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 20px; border-bottom: 1px solid #222; padding-bottom: 10px;
+        }
+
+        /* استایل لیست آیتم‌ها */
+        .item-list {
+            max-height: 300px; overflow-y: auto; background: #000; 
+            border: 1px solid #333; border-radius: 10px; padding: 10px;
+        }
+        .item-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px; border-bottom: 1px solid #222; transition: 0.2s;
+        }
+        .item-row:hover { background: rgba(255,255,255,0.05); }
+        .del-btn {
+            background: rgba(255, 0, 85, 0.1); border: 1px solid var(--pink);
+            color: var(--pink); padding: 5px 10px; border-radius: 5px; cursor: pointer;
+        }
+        .del-btn:hover { background: var(--pink); color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    <canvas id="gaming-bg"></canvas>
+
+    <header class="glass-header">
+        <div class="logo"><h1>ADMIN<span style="color:var(--pink)">NEXUS</span></h1></div>
+        <div style="display:flex; gap:15px;">
+            <a href="index.html" class="nav-link">مشاهده سایت</a>
+            <button onclick="logout()" style="background:none; border:1px solid var(--pink); color:var(--pink); padding:5px 15px; border-radius:20px; cursor:pointer;">خروج</button>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- بخش سوالات -->
+        <div class="admin-panel fade-in">
+            <div class="section-header">
+                <h2 style="color:var(--primary)">➕ بانک سوالات</h2>
+            </div>
+
+            <!-- فرم افزودن -->
+            <form id="question-form">
+                <div class="row-inputs">
+                    <select id="q-subject">
+                        <option value="فارسی">📖 فارسی</option>
+                        <option value="ریاضی">📐 ریاضی</option>
+                        <option value="علوم">🧪 علوم</option>
+                        <option value="انگلیسی">🅰️ انگلیسی</option>
+                        <!-- بقیه دروس -->
+                    </select>
+                    <select id="q-semester">
+                        <option value="1">نوبت اول</option>
+                        <option value="2">نوبت دوم</option>
+                    </select>
+                </div>
+                <textarea id="q-text" rows="2" placeholder="متن سوال..."></textarea>
+                <div class="row-inputs">
+                    <input type="text" id="opt-a" placeholder="گزینه A">
+                    <input type="text" id="opt-b" placeholder="گزینه B">
+                </div>
+                <div class="row-inputs">
+                    <input type="text" id="opt-c" placeholder="گزینه C">
+                    <input type="text" id="opt-d" placeholder="گزینه D">
+                </div>
+                <div class="row-inputs">
+                    <select id="q-correct-ref">
+                        <option value="a">پاسخ: A</option>
+                        <option value="b">پاسخ: B</option>
+                        <option value="c">پاسخ: C</option>
+                        <option value="d">پاسخ: D</option>
+                    </select>
+                    <button type="submit" class="glow-btn" style="height:45px;">ثبت سوال</button>
+                </div>
+            </form>
+
+            <!-- لیست حذف -->
+            <h3 style="margin-top:30px; color:#888; font-size:1rem;">مدیریت سوالات موجود:</h3>
+            <div class="item-list" id="q-list">
+                <!-- توسط JS پر می‌شود -->
+            </div>
+        </div>
+
+        <!-- بخش مپ‌ها -->
+        <div class="admin-panel fade-in">
+            <div class="section-header">
+                <h2 style="color:var(--purple)">🗺️ مدیریت مپ‌ها</h2>
+            </div>
+
+            <form id="map-form">
+                <div class="row-inputs">
+                    <input type="text" id="m-title" placeholder="عنوان مپ">
+                    <select id="m-tag">
+                        <option value="EASY">EASY</option>
+                        <option value="NORMAL">NORMAL</option>
+                        <option value="HARD">HARD</option>
+                    </select>
+                </div>
+                <input type="text" id="m-desc" placeholder="توضیحات">
+                <div class="row-inputs">
+                    <input type="text" id="m-img" placeholder="لینک عکس">
+                    <input type="number" id="m-time" value="10">
+                </div>
+                <button type="submit" class="glow-btn" style="width:100%; border-color:var(--purple); color:var(--purple);">افزودن مپ</button>
+            </form>
+
+            <!-- لیست حذف -->
+            <h3 style="margin-top:30px; color:#888; font-size:1rem;">مدیریت مپ‌های موجود:</h3>
+            <div class="item-list" id="m-list">
+                <!-- توسط JS پر می‌شود -->
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // --- توابع کمکی ---
+        async function loadData() {
+            // 1. دریافت سوالات
+            const qRes = await fetch('api.php?action=get_all_questions');
+            const questions = await qRes.json();
+            const qList = document.getElementById('q-list');
+            qList.innerHTML = '';
+            
+            questions.forEach(q => {
+                qList.innerHTML += `
+                    <div class="item-row">
+                        <div style="font-size:0.9rem;">
+                            <span style="color:var(--cyan)">[${q.subject} - نوبت ${q.semester}]</span>
+                            ${q.question_text.substring(0, 40)}...
+                        </div>
+                        <button onclick="deleteItem('question', ${q.id})" class="del-btn">حذف</button>
+                    </div>`;
+            });
+
+            // 2. دریافت مپ‌ها
+            const mRes = await fetch('api.php?action=get_maps');
+            const maps = await mRes.json();
+            const mList = document.getElementById('m-list');
+            mList.innerHTML = '';
+
+            maps.forEach(m => {
+                mList.innerHTML += `
+                    <div class="item-row">
+                        <div style="font-size:0.9rem;">
+                            <span style="color:var(--purple)">${m.title}</span>
+                            <span style="color:#666; font-size:0.8rem;">(${m.level_tag})</span>
+                        </div>
+                        <button onclick="deleteItem('map', ${m.id})" class="del-btn">حذف</button>
+                    </div>`;
+            });
+        }
+
+        async function deleteItem(type, id) {
+            if(!confirm("آیا مطمئن هستید که می‌خواهید حذف کنید؟")) return;
+            
+            const action = type === 'question' ? 'delete_question' : 'delete_map';
+            await fetch(`api.php?action=${action}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id: id })
+            });
+            
+            // رفرش لیست
+            loadData();
+        }
+
+        async function logout() {
+            await fetch('api.php?action=logout');
+            window.location.href = 'login.html';
+        }
+
+        // --- شروع ---
+        (async function init() {
+            const auth = await fetch('api.php?action=check_auth').then(r => r.json());
+            if(!auth.logged_in) window.location.href = 'login.html';
+            else loadData(); // اگر لاگین بود، لیست‌ها رو بگیر
+        })();
+
+        // --- ثبت فرم‌ها (کد قبلی) ---
+        // (اینجا همون کدهای قبلی برای ثبت فرم رو نگه دار و تهش loadData() رو صدا بزن تا لیست آپدیت شه)
+        
+        // مثال برای ثبت سوال:
+        document.getElementById('question-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            // ... (گرفتن مقادیر مثل قبل) ...
+            
+            const text = document.getElementById('q-text').value;
+            const a = document.getElementById('opt-a').value;
+            const b = document.getElementById('opt-b').value;
+            const c = document.getElementById('opt-c').value;
+            const d = document.getElementById('opt-d').value;
+            const ref = document.getElementById('q-correct-ref').value;
+            const correctText = document.getElementById('opt-' + ref).value;
+
+            await fetch('api.php?action=add_question', {
+                method: 'POST',
+                body: JSON.stringify({
+                    semester: document.getElementById('q-semester').value,
+                    subject: document.getElementById('q-subject').value,
+                    text: text, a: a, b: b, c: c, d: d, correct: correctText
+                })
+            });
+            
+            e.target.reset();
+            alert("ثبت شد!");
+            loadData(); // <--- مهم: لیست رو رفرش کن
+        });
+
+        // مثال برای ثبت مپ:
+        document.getElementById('map-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            // ... (گرفتن مقادیر) ...
+            await fetch('api.php?action=add_map', {
+                method: 'POST',
+                body: JSON.stringify({
+                    title: document.getElementById('m-title').value,
+                    desc: document.getElementById('m-desc').value,
+                    tag: document.getElementById('m-tag').value,
+                    img: document.getElementById('m-img').value,
+                    time: document.getElementById('m-time').value
+                })
+            });
+            e.target.reset();
+            alert("مپ ثبت شد!");
+            loadData(); // <--- مهم
+        });
+    </script>
+</body>
+</html>

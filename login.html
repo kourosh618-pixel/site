@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ورود مدیریت | Admin Gate</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+</head>
+<body style="display:flex; align-items:center; justify-content:center; height:100vh;">
+    
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    <canvas id="gaming-bg"></canvas>
+
+    <div class="enter-box fade-in" style="width:400px; text-align:center;">
+        <h2 class="neon-text" style="margin-bottom:30px;">🔐 پنل مدیریت</h2>
+        
+        <form id="login-form">
+            <input type="text" id="user" placeholder="نام کاربری" value="kourosh618" style="margin-bottom:15px; width:100%; padding:12px; background:#000; border:1px solid #333; color:#fff; border-radius:5px;">
+            <input type="password" id="pass" placeholder="رمز عبور" value="12345" style="margin-bottom:25px; width:100%; padding:12px; background:#000; border:1px solid #333; color:#fff; border-radius:5px;">
+            
+            <button type="submit" class="glow-btn" style="width:100%; cursor:pointer;">ورود به پنل</button>
+        </form>
+        <p id="msg" style="margin-top:15px; font-weight:bold;"></p>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = document.getElementById('user').value;
+            const pass = document.getElementById('pass').value;
+            const msg = document.getElementById('msg');
+            const btn = e.target.querySelector('button');
+
+            btn.innerText = "در حال پردازش...";
+            msg.innerText = "";
+
+            try {
+                const res = await fetch('api.php?action=login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+
+                const text = await res.text();
+                try {
+                    const data = JSON.parse(text);
+                    if(data.status === 'success') {
+                        msg.style.color = "var(--primary)";
+                        msg.innerText = "✅ ورود موفق! انتقال...";
+                        setTimeout(() => window.location.href = 'admin.html', 1000);
+                    } else {
+                        msg.style.color = "var(--pink)";
+                        msg.innerText = "⛔ " + data.message;
+                        btn.innerText = "ورود به پنل";
+                    }
+                } catch(e) {
+                    console.error("Server Error:", text);
+                    msg.style.color = "red";
+                    msg.innerText = "❌ خطای سرور (کنسول را چک کنید)";
+                    btn.innerText = "ورود به پنل";
+                }
+            } catch(err) {
+                msg.style.color = "red";
+                msg.innerText = "❌ خطای شبکه";
+                btn.innerText = "ورود به پنل";
+            }
+        });
+    </script>
+</body>
+</html>

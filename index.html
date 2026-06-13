@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkourCraft | ماجراجویی آموزشی</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap" rel="stylesheet">
+    <style>
+        /* استایل اختصاصی جدول رنکینگ */
+        .ranking-grid {
+            display: grid;
+            grid-template-columns: 50px 2fr 1fr 1fr 1fr;
+            padding: 15px;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: 0.2s;
+        }
+        .ranking-grid:hover { background: rgba(255,255,255,0.03); }
+        .ranking-header {
+            background: rgba(255,255,255,0.05);
+            font-weight: bold;
+            color: #888;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        @media (max-width: 768px) {
+            .ranking-grid { grid-template-columns: 40px 1fr 1fr; font-size: 0.8rem; }
+            .ranking-grid > *:nth-child(4), .ranking-grid > *:nth-child(5) { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- المان‌های پس‌زمینه -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    <canvas id="gaming-bg"></canvas>
+    <div class="vignette"></div>
+
+    <!-- هدر -->
+    <header class="glass-header">
+        <div class="logo">
+            <h1>PARKOUR<span style="color:var(--primary)">CRAFT</span></h1>
+        </div>
+        
+        <nav class="desktop-nav">
+            <a href="#maps" class="nav-link">ماموریت‌ها</a>
+            <a href="#ranking" class="nav-link">لیدربرد</a>
+            <a href="#questions" class="nav-link">آزمون</a>
+            <a href="#about" class="nav-link">تیم ما</a>
+        </nav>
+
+        <div id="user-panel" style="display:flex; align-items:center; gap:15px; margin-right:auto;">
+            <a href="member_login.html" class="header-cta">ورود / عضویت</a>
+        </div>
+    </header>
+
+    <!-- بخش اصلی (Hero) -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">جایی که <span style="color:var(--cyan)">آموزش</span> تبدیل به <span style="color:var(--purple)">بازی</span> می‌شود</h1>
+            <p style="color:#ccc; margin-bottom: 40px; font-size:1.1rem; max-width: 600px; margin-left:auto; margin-right:auto;">
+                به بزرگترین سرور آموزشی ماینکرفت ایران بپیوندید. درس بخوانید، تست بزنید و در دنیای بازی پاداش بگیرید!
+            </p>
+            <div style="display:flex; gap:20px; justify-content:center;">
+                <a href="platform.html" class="glow-btn">ورود به سرور</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        
+        <!-- 1. ماموریت‌ها -->
+        <section id="maps">
+            <h2 class="section-title">ماموریت‌های فعال <div class="title-decoration"></div></h2>
+            <div class="maps-grid" id="maps-list">
+                <div style="color:#888; text-align:center;">در حال بارگذاری مپ‌ها...</div>
+            </div>
+        </section>
+
+        <!-- 2. رنکینگ -->
+        <section id="ranking" style="margin-top: 120px;">
+            <h2 class="section-title">برترین بازیکنان <div class="title-decoration"></div></h2>
+            <div class="glass-header" style="position:static; transform:none; max-width:100%; width:100%; border-radius:20px; padding:0; overflow:hidden;">
+                <div class="ranking-grid ranking-header">
+                    <span>#</span>
+                    <span>بازیکن</span>
+                    <span>رنک</span>
+                    <span>لول (XP)</span>
+                    <span>وضعیت</span>
+                </div>
+                <div id="top-players-list">
+                    <div class="text-center" style="padding:20px; color:#666;">در حال دریافت اطلاعات...</div>
+                </div>
+                <div id="my-rank-row" style="background:rgba(0, 255, 136, 0.1); border-top:1px solid var(--primary); padding:15px; display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="color:var(--primary); font-weight:bold;">آمار شما:</span>
+                        <span id="my-stats-summary" style="color:#fff;">...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. آزمون‌ها -->
+        <section id="questions" style="margin-top: 120px;">
+            <h2 class="section-title">بانک آزمون <div class="title-decoration"></div></h2>
+            <div class="enter-box text-center" style="max-width:800px; margin:0 auto; padding:40px;">
+                <h3 class="neon-text" style="margin-bottom:15px;">انتخاب ترم تحصیلی</h3>
+                <p style="color:#aaa; margin-bottom:30px;">با حل هر تست، 10 سکه و XP دریافت کنید</p>
+                <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap;">
+                    <button onclick="openSubjectMenu(1)" class="glow-btn" style="min-width: 200px;">آزمون‌های نوبت اول</button>
+                    <button onclick="openSubjectMenu(2)" class="glow-btn" style="min-width: 200px; border-color:var(--purple); color:var(--purple);">آزمون‌های نوبت دوم</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. درباره ما (جدید) -->
+        <section id="about" style="margin-top: 150px; margin-bottom: 80px;">
+            <h2 class="section-title">اتاق فرمان <div class="title-decoration"></div></h2>
+
+            <div class="about-grid">
+                
+                <!-- مدیا -->
+                <div class="media-zone fade-in">
+                    <div class="glass-header" style="position:static; transform:none; max-width:100%; width:100%; border-radius:15px; padding:20px; border:1px solid var(--cyan); margin-bottom:20px;">
+                        <h3 class="neon-text" style="font-size:1rem; margin-bottom:15px;">📡 تیزر معرفی سرور</h3>
+                        <div class="video-wrapper">
+                            <video controls poster="https://img.freepik.com/free-photo/view-futuristic-city-with-lighting_23-2151104882.jpg">
+                                <source src="movie.mp4" type="video/mp4">
+                                مرورگر شما از ویدیو پشتیبانی نمی‌کند.
+                            </video>
+                        </div>
+                    </div>
+
+                    <div class="glass-header" style="position:static; transform:none; max-width:100%; width:100%; border-radius:15px; padding:20px; border:1px solid var(--purple);">
+                        <h3 class="neon-text" style="font-size:1rem; color:var(--purple); margin-bottom:15px;">🎙️ پیام صوتی لیدر</h3>
+                        <audio controls style="width:100%; filter: invert(1);">
+                            <source src="voice.mp3" type="audio/mpeg">
+                        </audio>
+                    </div>
+                </div>
+
+                <!-- اعضا -->
+                <div class="team-zone">
+                    <h3 style="margin-bottom:20px; color:#aaa;">اعضای تیم توسعه (Staff)</h3>
+                    
+                    <div class="team-grid">
+                        <div class="member-card leader">
+                            <div class="badge">LEADER</div>
+                            <img src="https://crafatar.com/avatars/Kourosh618?size=64&overlay" alt="Kourosh">
+                            <div>
+                                <h4>Kourosh</h4>
+                                <span>مدیر کل و موسس</span>
+                            </div>
+                        </div>
+
+                        <div class="member-card">
+                            <div class="badge" style="background:var(--cyan)">ADMIN</div>
+                            <img src="https://crafatar.com/avatars/Steve?size=64&overlay" alt="Admin">
+                            <div>
+                                <h4>Admin Two</h4>
+                                <span>مدیر فنی</span>
+                            </div>
+                        </div>
+
+                        <div class="member-card">
+                            <div class="badge" style="background:var(--purple)">BUILDER</div>
+                            <img src="https://crafatar.com/avatars/Alex?size=64&overlay" alt="Builder">
+                            <div>
+                                <h4>Builder Pro</h4>
+                                <span>طراح مپ</span>
+                            </div>
+                        </div>
+
+                        <div class="member-card">
+                            <div class="badge" style="background:#ff9900">HELPER</div>
+                            <img src="https://crafatar.com/avatars/MHF_Steve?size=64&overlay" alt="Helper">
+                            <div>
+                                <h4>Helper Max</h4>
+                                <span>پشتیبانی</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- فوتر -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h2>PARKOUR<span style="color:var(--primary)">CRAFT</span></h2>
+                <p>اولین و بزرگترین سرور آموزشی-تفریحی ماینکرفت در ایران</p>
+            </div>
+            <div class="footer-links">
+                <a href="#">قوانین</a>
+                <a href="#">دیسکورد</a>
+                <a href="#">تلگرام</a>
+                <a href="admin.html" style="color:#333;">پنل مدیریت</a>
+            </div>
+        </div>
+        <div class="copy-right">
+            Designed by <span style="color:var(--cyan)">Kourosh618</span> | © 2024
+        </div>
+    </footer>
+
+    <!-- مودال انتخاب درس -->
+    <div id="subject-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button onclick="closeSubjectMenu()" style="position:absolute; top:20px; left:20px; background:none; border:none; color:var(--pink); font-size:1.5rem; cursor:pointer;">✖</button>
+            <h2 class="neon-text text-center" style="margin-bottom:10px;">انتخاب درس</h2>
+            <p id="modal-subtitle" class="text-center" style="color:#888; margin-bottom:30px;">نوبت ...</p>
+            <div class="subjects-grid">
+                <div class="sub-card" onclick="startQuiz('فارسی')">📖 فارسی</div>
+                <div class="sub-card" onclick="startQuiz('اجتماعی')">🌍 اجتماعی</div>
+                <div class="sub-card" onclick="startQuiz('معارف')">🕌 معارف</div>
+                <div class="sub-card" onclick="startQuiz('قرآن')">🕋 قرآن</div>
+                <div class="sub-card" onclick="startQuiz('عربی')">👳 عربی</div>
+                <div class="sub-card" onclick="startQuiz('ریاضی')">📐 ریاضی</div>
+                <div class="sub-card" onclick="startQuiz('علوم')">🧪 علوم</div>
+                <div class="sub-card" onclick="startQuiz('انگلیسی')">🅰️ انگلیسی</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // --- 1. مدیریت مودال ---
+        const modal = document.getElementById('subject-modal');
+        let currentSemester = 1;
+        function openSubjectMenu(sem) {
+            currentSemester = sem;
+            document.getElementById('modal-subtitle').innerText = sem === 1 ? 'سوالات نوبت اول' : 'سوالات نوبت دوم';
+            modal.style.display = 'flex';
+        }
+        function closeSubjectMenu() { modal.style.display = 'none'; }
+        function startQuiz(sub) { window.location.href = `quiz.html?sem=${currentSemester}&sub=${encodeURIComponent(sub)}`; }
+        window.addEventListener('click', function(e) { if (e.target === modal) closeSubjectMenu(); });
+
+        // --- 2. مدیریت کاربر ---
+        (async function initUser() {
+            try {
+                const res = await fetch('api.php?action=get_user_info');
+                const auth = await res.json();
+                if(auth.logged_in) {
+                    document.getElementById('user-panel').innerHTML = `
+                        <div style="text-align:left; font-size:0.8rem; line-height:1.4;">
+                            <span style="color:var(--cyan); display:block; font-weight:bold;">${auth.data.username}</span>
+                            <span style="color:var(--primary);">XP: ${auth.data.xp_level}</span>
+                        </div>
+                        <button onclick="logoutMember()" style="background:rgba(255,0,85,0.1); border:1px solid var(--pink); color:var(--pink); border-radius:8px; padding:5px 10px; cursor:pointer;">خروج</button>
+                    `;
+                    fetch(`server_stats.php?action=get_my_stats&username=${auth.data.username}`)
+                        .then(r => r.json())
+                        .then(stats => {
+                            if(stats.status !== 'error') {
+                                document.getElementById('my-rank-row').style.display = 'block';
+                                document.getElementById('my-stats-summary').innerHTML = 
+                                    `<b>${stats.rank}</b> | XP: <b>${stats.xp}</b> | Coins: <b>${stats.coins}</b>`;
+                            }
+                        });
+                }
+            } catch(e) {}
+        })();
+
+        async function logoutMember() {
+            await fetch('api.php?action=logout_member');
+            location.reload();
+        }
+
+        // --- 3. دریافت مپ‌ها ---
+        fetch('api.php?action=get_maps').then(r => r.json()).then(data => {
+            const list = document.getElementById('maps-list');
+            list.innerHTML = '';
+            if(data.length === 0) list.innerHTML = '<p class="text-center" style="grid-column:1/-1;">مپ فعالی یافت نشد.</p>';
+            data.forEach(m => {
+                let color = m.level_tag === 'HARD' ? 'var(--pink)' : 'var(--primary)';
+                list.innerHTML += `
+                    <div class="game-card">
+                        <div class="badge" style="background:${color};">${m.level_tag}</div>
+                        <div class="card-img" style="background-image: url('${m.image_url}');"></div>
+                        <div class="card-info">
+                            <h3>${m.title}</h3>
+                            <p style="color:#aaa; font-size:0.9rem;">${m.description}</p>
+                            <span style="color:var(--primary); font-size:0.8rem;">⏱️ ${m.timer_minutes} دقیقه</span>
+                        </div>
+                    </div>`;
+            });
+        });
+
+        // --- 4. دریافت رنکینگ ---
+        fetch('server_stats.php?action=get_top_players').then(r => r.json()).then(data => {
+            const list = document.getElementById('top-players-list');
+            list.innerHTML = '';
+            data.forEach((p, index) => {
+                const medal = index === 0 ? '🥇' : (index === 1 ? '🥈' : (index === 2 ? '🥉' : index + 1));
+                const statusColor = p.status === 'Online' ? '#00ff88' : '#666';
+                list.innerHTML += `
+                    <div class="ranking-grid">
+                        <span style="font-size:1.2rem;">${medal}</span>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="https://crafatar.com/avatars/${p.username}?size=24&overlay" style="border-radius:4px;">
+                            <b>${p.username}</b>
+                        </div>
+                        <span style="color:var(--cyan); font-size:0.8rem; background:rgba(4, 217, 255, 0.1); padding:2px 8px; border-radius:4px; display:inline-block; text-align:center;">${p.rank_prefix}</span>
+                        <span style="color:var(--primary); font-weight:bold;">${p.xp_level}</span>
+                        <span style="color:${statusColor}; font-size:0.8rem;">● ${p.status}</span>
+                    </div>`;
+            });
+        });
+    </script>
+</body>
+</html>

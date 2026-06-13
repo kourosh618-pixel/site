@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمون آنلاین | ParkourCraft</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap" rel="stylesheet">
+    <style>
+        /* استایل اختصاصی کوییز */
+        .quiz-card {
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s;
+        }
+        .quiz-card:hover { transform: translateY(-5px); border-color: var(--cyan); }
+        
+        .question-text {
+            color: #fff; font-size: 1.1rem; margin-bottom: 25px; line-height: 1.8;
+            border-right: 4px solid var(--primary); padding-right: 15px;
+        }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .opt-btn { 
+            background: rgba(255,255,255,0.03); border: 1px solid #333; 
+            color: #ccc; padding: 15px; cursor: pointer; border-radius: 10px; 
+            transition: all 0.2s; font-family: inherit; font-size: 0.95rem; text-align: right;
+            position: relative; overflow: hidden;
+        }
+        
+        .opt-btn:hover:not(:disabled) { 
+            border-color: var(--cyan); background: rgba(4, 217, 255, 0.1); color: #fff; padding-right: 20px;
+        }
+        
+        .opt-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        /* انیمیشن فیدبک */
+        .feedback {
+            margin-top: 15px; font-weight: bold; min-height: 25px; 
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .feedback.show { opacity: 1; }
+
+        .quiz-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px;
+        }
+
+        .back-btn {
+            background: rgba(255, 0, 85, 0.1); border: 1px solid var(--pink);
+            color: var(--pink); padding: 8px 20px; border-radius: 30px;
+            text-decoration: none; font-size: 0.9rem; transition: 0.3s;
+        }
+        .back-btn:hover { background: var(--pink); color: #fff; box-shadow: 0 0 15px var(--pink); }
+
+        @media (max-width: 768px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    <canvas id="gaming-bg"></canvas>
+    <div class="vignette"></div>
+
+    <div class="container" style="padding-top: 50px; max-width: 900px;">
+        
+        <div class="enter-box fade-in" style="background:transparent; border:none; box-shadow:none; padding:0;">
+            
+            <div class="quiz-header">
+                <div>
+                    <h2 class="neon-text" id="quiz-title" style="margin-bottom:5px;">آزمون آنلاین</h2>
+                    <span style="color:#888; font-size:0.9rem;">پاسخ صحیح = ۱۰ امتیاز + ۱۰ سکه</span>
+                </div>
+                <a href="index.html" class="back-btn">خروج از آزمون ✖</a>
+            </div>
+
+            <div id="quiz-container">
+                <div style="text-align:center; padding: 100px;">
+                    <div class="blink" style="color:var(--cyan); font-size:1.5rem; margin-bottom:20px;">درحال دریافت سوالات...</div>
+                    <div style="color:#666;">لطفاً صبر کنید</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // 1. گرفتن پارامترهای URL (درس و ترم)
+        const urlParams = new URLSearchParams(window.location.search);
+        const sem = urlParams.get('sem') || 1;
+        const sub = urlParams.get('sub') || 'نامشخص';
+
+        // 2. تنظیم عنوان صفحه
+        document.getElementById('quiz-title').innerHTML = `آزمون <span style="color:var(--primary)">${sub}</span> - نوبت ${sem == 1 ? 'اول' : 'دوم'}`;
+
+        // 3. تابع اصلی لود سوالات
+        async function loadQuiz() {
+            const container = document.getElementById('quiz-container');
+            
+            try {
+                // درخواست به API
+                // نکته: encodeURIComponent برای حل مشکل کاراکترهای فارسی در URL ضروری است
+                const url = `api.php?action=get_quiz&semester=${sem}&subject=${encodeURIComponent(sub)}`;
+                console.log("Fetching URL:", url); // دیباگ
+
+                const res = await fetch(url);
+                const text = await res.text();
+                
+                try {
+                    const questions = JSON.parse(text);
+
+                    // اگر سوالی نبود
+                    if(questions.length === 0) {
+                        container.innerHTML = `
+                            <div style="text-align:center; padding:50px; background:rgba(0,0,0,0.5); border-radius:20px; border:1px dashed #444;">
+                                <h2 style="color:var(--pink); margin-bottom:15px;">⛔ سوالی یافت نشد!</h2>
+                                <p style="color:#ccc; line-height:1.8;">
+                                    متاسفانه هنوز سوالی برای درس <b>${sub}</b> (نوبت ${sem}) ثبت نشده است.<br>
+                                    لطفاً بعداً مراجعه کنید یا درس دیگری را انتخاب کنید.
+                                </p>
+                                <a href="index.html" class="glow-btn" style="display:inline-block; margin-top:30px;">بازگشت به منو</a>
+                            </div>`;
+                        return;
+                    }
+
+                    // پاک کردن لودینگ و نمایش سوالات
+                    container.innerHTML = '';
+                    
+                    questions.forEach((q, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'quiz-card';
+                        
+                        card.innerHTML = `
+                            <div class="question-text">
+                                <span style="color:var(--cyan); font-weight:bold; font-size:1.3rem; margin-left:10px;">${index+1}</span>
+                                ${q.question_text}
+                            </div>
+                            
+                            <div class="options-grid">
+                                <button class="opt-btn" onclick="checkAnswer(this, '${q.answer_correct}', '${q.option_a}')">${q.option_a}</button>
+                                <button class="opt-btn" onclick="checkAnswer(this, '${q.answer_correct}', '${q.option_b}')">${q.option_b}</button>
+                                <button class="opt-btn" onclick="checkAnswer(this, '${q.answer_correct}', '${q.option_c}')">${q.option_c}</button>
+                                <button class="opt-btn" onclick="checkAnswer(this, '${q.answer_correct}', '${q.option_d}')">${q.option_d}</button>
+                            </div>
+                            
+                            <div class="feedback"></div>
+                        `;
+                        container.appendChild(card);
+                    });
+
+                } catch(e) {
+                    // ارور پارس کردن JSON
+                    console.error("JSON Error:", e);
+                    console.log("Raw Response:", text);
+                    container.innerHTML = `<div style="color:red; text-align:center;">خطای سرور: پاسخ نامعتبر دریافت شد.</div>`;
+                }
+
+            } catch(err) {
+                // ارور شبکه
+                console.error("Network Error:", err);
+                container.innerHTML = `<div style="color:red; text-align:center;">خطای اتصال به اینترنت/سرور</div>`;
+            }
+        }
+
+        // 4. تابع بررسی پاسخ
+        function checkAnswer(btn, correct, selected) {
+            const parent = btn.closest('.quiz-card'); // پیدا کردن کارت والد
+            const feedback = parent.querySelector('.feedback');
+            const allBtns = parent.querySelectorAll('.opt-btn');
+            
+            // قفل کردن دکمه‌ها
+            allBtns.forEach(b => b.disabled = true);
+
+            if(selected === correct) {
+                // حالت صحیح
+                btn.style.background = 'rgba(0, 255, 136, 0.2)';
+                btn.style.borderColor = 'var(--primary)';
+                btn.style.color = '#fff';
+                btn.style.boxShadow = '0 0 15px rgba(0,255,136,0.3)';
+                
+                feedback.innerHTML = '✅ <span style="color:var(--primary)">کاملاً صحیح! (+XP)</span>';
+                feedback.classList.add('show');
+
+                // ارسال امتیاز به سرور
+                sendScore();
+            } else {
+                // حالت غلط
+                btn.style.background = 'rgba(255, 0, 85, 0.2)';
+                btn.style.borderColor = 'var(--pink)';
+                btn.style.color = '#fff';
+                
+                // نشان دادن گزینه صحیح (اختیاری - اگر دوست داری برش دار)
+                allBtns.forEach(b => {
+                    if(b.innerText === correct) {
+                        b.style.borderColor = 'var(--primary)';
+                        b.style.color = 'var(--primary)';
+                    }
+                });
+
+                feedback.innerHTML = `❌ <span style="color:var(--pink)">غلط! پاسخ صحیح: ${correct}</span>`;
+                feedback.classList.add('show');
+            }
+        }
+
+        // 5. ارسال امتیاز به API
+        async function sendScore() {
+            try {
+                const res = await fetch('api.php?action=update_stats');
+                const data = await res.json();
+                if(data.status === 'success') {
+                    console.log("Score updated!");
+                } else {
+                    console.log("User not logged in, score skipped.");
+                }
+            } catch(e) { console.error("Score Error:", e); }
+        }
+
+        // شروع برنامه
+        loadQuiz();
+    </script>
+</body>
+</html>
